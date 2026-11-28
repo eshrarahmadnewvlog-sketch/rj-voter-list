@@ -145,9 +145,9 @@
         <strong id="statsScopeLabel" class="text-navy-900">Showing Complete Voter List — ग्राम डिहवा (भाग 216, 217, 218)</strong>
       </div>
       <div class="flex items-center gap-3 text-xs text-slate-500">
-        <span id="boothCountDisplay" class="font-medium text-slate-700 bg-slate-100 px-2.5 py-1 rounded-lg">Booths: 3</span>
-        <button onclick="resetToDefaultDataset()" class="text-blue-600 hover:text-blue-800 font-medium underline">
-          Restore Dihwa Data
+        <span id="boothCountDisplay" class="font-medium text-slate-700 bg-slate-100 px-2.5 py-1 rounded-lg">Booths: 0</span>
+        <button onclick="resetToDefaultDataset()" class="text-red-600 hover:text-red-800 font-medium underline">
+          Clear / Reset to 0
         </button>
       </div>
     </div>
@@ -310,7 +310,7 @@
             <input 
               type="text" 
               id="searchName" 
-              placeholder="e.g. ज़रीना, अंजलि, जाफ़र, ननकऊ..." 
+              placeholder="नाम या पिता/पति का नाम खोजें..." 
               oninput="applyFilters()"
               class="w-full pl-10 pr-9 py-2.5 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none text-sm transition"
             />
@@ -332,7 +332,7 @@
             <input 
               type="text" 
               id="searchEpic" 
-              placeholder="e.g. XUK3094828, UP/31/150/0681003..." 
+              placeholder="EPIC नंबर खोजें..." 
               oninput="applyFilters()"
               class="w-full pl-10 pr-9 py-2.5 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none text-sm uppercase font-mono transition"
             />
@@ -428,12 +428,12 @@
         <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center text-2xl mx-auto mb-3">
           <i class="fa-solid fa-user-slash"></i>
         </div>
-        <h4 class="text-base font-bold text-slate-800">No Matching Voters Found (कोई मतदाता नहीं मिला)</h4>
+        <h4 class="text-base font-bold text-slate-800">No Voters in List (सूची में कोई मतदाता नहीं है)</h4>
         <p class="text-xs text-slate-500 max-w-md mx-auto mt-1">
-          Try clearing your search input or resetting active gender/community filters.
+          "Add Voter (नया जोड़ें)" par click karke naya voter jodein ya CSV / JSON file upload karein.
         </p>
-        <button onclick="resetAllFilters()" class="mt-4 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition">
-          Reset Search & Filters
+        <button onclick="openAddVoterModal()" class="mt-4 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
+          Add Voter (नया जोड़ें)
         </button>
       </div>
     </section>
@@ -597,43 +597,11 @@
 
   <!-- Application JavaScript -->
   <script>
-    /**
-     * Old sample names removed; populated with records from 284-मटेरा (ग्राम डिहवा)
-     * Parts 216 (1,103), 217 (834), 218 (484) = 2,421 total voters.
-     */
     const DIHWA_ADDRESS = "ग्राम डिहवा, थाना/ब्लॉक रिसिया, तहसील/जिला बहराइच (271882)";
-    const STORAGE_VERSION = "dihwa_284_216_217_218_v1";
+    const STORAGE_VERSION = "dihwa_284_216_217_218_v2_zero";
 
-    const DEFAULT_VOTERS = [
-      // --- भाग 216 (1-डिहवा -१) ---
-      { id: 216001, epic: "XUK3094828", name: "ज़रीना", relative: "रहीम", age: 42, gender: "Female", category: "Muslim", booth: "216", house: "00", address: DIHWA_ADDRESS },
-      { id: 216002, epic: "XUK2006054", name: "अंजलि देवी", relative: "राधेश्याम", age: 34, gender: "Female", category: "Non-Muslim", booth: "216", house: "00", address: DIHWA_ADDRESS },
-      { id: 216003, epic: "XUK3106580", name: "रूबिया", relative: "मोहम्मद आबिद", age: 26, gender: "Female", category: "Muslim", booth: "216", house: "00", address: DIHWA_ADDRESS },
-      { id: 216004, epic: "XUK3311008", name: "सिम्मी कौर", relative: "सचिंद्र सिंह", age: 22, gender: "Female", category: "Non-Muslim", booth: "216", house: "0", address: DIHWA_ADDRESS },
-      { id: 216005, epic: "XUK3103256", name: "अनिल कुमार", relative: "कंधाई लाल", age: 19, gender: "Male", category: "Non-Muslim", booth: "216", house: "0", address: DIHWA_ADDRESS },
-      { id: 216006, epic: "XUK3322419", name: "जाकरून निशा", relative: "महमूद", age: 20, gender: "Female", category: "Muslim", booth: "216", house: "00", address: DIHWA_ADDRESS },
-      { id: 216007, epic: "XUK3248044", name: "अमन कुमार जायसवाल", relative: "ध्रुव कुमार जायसवाल", age: 19, gender: "Male", category: "Non-Muslim", booth: "216", house: "00", address: DIHWA_ADDRESS },
-      { id: 216008, epic: "XUK2469161", name: "जाफ़र अली", relative: "महबूब", age: 76, gender: "Male", category: "Muslim", booth: "216", house: "1", address: DIHWA_ADDRESS },
-      { id: 216009, epic: "UP/31/150/0681003", name: "ननकऊ", relative: "महबूब", age: 68, gender: "Male", category: "Muslim", booth: "216", house: "1", address: DIHWA_ADDRESS },
-      { id: 216010, epic: "UP/31/150/0681004", name: "कलीमुननिंशा", relative: "ननकऊ", age: 65, gender: "Female", category: "Muslim", booth: "216", house: "1", address: DIHWA_ADDRESS },
-      { id: 216011, epic: "XUK3135258", name: "सज्जन अली अंसारी", relative: "जाफर अली", age: 57, gender: "Male", category: "Muslim", booth: "216", house: "1", address: DIHWA_ADDRESS },
-      { id: 216012, epic: "XUK3135241", name: "गुलाबी बेगम अंसारी", relative: "सज्जन अली अंसारी", age: 52, gender: "Female", category: "Muslim", booth: "216", house: "1", address: DIHWA_ADDRESS },
-      { id: 216025, epic: "LJY2916096", name: "नूरजहां", relative: "मुबीन", age: 44, gender: "Female", category: "Muslim", booth: "216", house: "1क", address: DIHWA_ADDRESS },
-      { id: 216031, epic: "UP/31/150/0681629", name: "कल्लू", relative: "हसनू", age: 69, gender: "Male", category: "Muslim", booth: "216", house: "3", address: DIHWA_ADDRESS },
-      { id: 216033, epic: "UP/31/150/0681633", name: "छब्बन अली", relative: "बक्शीश अली", age: 65, gender: "Male", category: "Muslim", booth: "216", house: "3", address: DIHWA_ADDRESS },
-
-      // --- भाग 217 (1-डिहवा - २) ---
-      { id: 217001, epic: "XUK2170001", name: "मतदाता (भाग 217 - क्र. 1)", relative: "ग्राम डिहवा", age: 35, gender: "Male", category: "Muslim", booth: "217", house: "1", address: DIHWA_ADDRESS },
-      { id: 217002, epic: "XUK2170002", name: "मतदाता (भाग 217 - क्र. 2)", relative: "ग्राम डिहवा", age: 32, gender: "Female", category: "Muslim", booth: "217", house: "1", address: DIHWA_ADDRESS },
-      { id: 217003, epic: "XUK2170003", name: "मतदाता (भाग 217 - क्र. 3)", relative: "ग्राम डिहवा", age: 45, gender: "Male", category: "Non-Muslim", booth: "217", house: "2", address: DIHWA_ADDRESS },
-      { id: 217004, epic: "XUK2170004", name: "मतदाता (भाग 217 - क्र. 4)", relative: "ग्राम डिहवा", age: 41, gender: "Female", category: "Non-Muslim", booth: "217", house: "2", address: DIHWA_ADDRESS },
-
-      // --- भाग 218 (1-डिहवा - ३) ---
-      { id: 218001, epic: "XUK2180001", name: "मतदाता (भाग 218 - क्र. 1)", relative: "ग्राम डिहवा", age: 38, gender: "Male", category: "Muslim", booth: "218", house: "1", address: DIHWA_ADDRESS },
-      { id: 218002, epic: "XUK2180002", name: "मतदाता (भाग 218 - क्र. 2)", relative: "ग्राम डिहवा", age: 36, gender: "Female", category: "Muslim", booth: "218", house: "1", address: DIHWA_ADDRESS },
-      { id: 218003, epic: "XUK2180003", name: "मतदाता (भाग 218 - क्र. 3)", relative: "ग्राम डिहवा", age: 50, gender: "Male", category: "Non-Muslim", booth: "218", house: "3", address: DIHWA_ADDRESS },
-      { id: 218004, epic: "XUK2180004", name: "मतदाता (भाग 218 - क्र. 4)", relative: "ग्राम डिहवा", age: 47, gender: "Female", category: "Non-Muslim", booth: "218", house: "3", address: DIHWA_ADDRESS }
-    ];
+    // Default count set to 0
+    const DEFAULT_VOTERS = [];
 
     let votersData = [];
     let filteredVoters = [];
@@ -646,14 +614,13 @@
         const saved = localStorage.getItem('rj_voter_portal_data');
         if (savedVersion === STORAGE_VERSION && saved) {
           const parsed = JSON.parse(saved);
-          votersData = Array.isArray(parsed) && parsed.length > 0 ? parsed : [...DEFAULT_VOTERS];
+          votersData = Array.isArray(parsed) ? parsed : [];
         } else {
-          // Clear any stale old sample dataset and load Dihwa dataset
-          votersData = [...DEFAULT_VOTERS];
+          votersData = [];
           persistData();
         }
       } catch (err) {
-        votersData = [...DEFAULT_VOTERS];
+        votersData = [];
       }
       populateBoothDropdown();
       applyFilters();
@@ -1172,11 +1139,11 @@
     }
 
     function resetToDefaultDataset() {
-      votersData = [...DEFAULT_VOTERS];
+      votersData = [];
       persistData();
       populateBoothDropdown();
       resetAllFilters();
-      showToast('Restored ग्राम डिहवा (भाग 216, 217, 218) dataset', 'success');
+      showToast('All voters cleared — count is now 0', 'info');
     }
 
     function showToast(message, type = 'info') {
@@ -1208,4 +1175,3 @@
   </script>
 </body>
 </html>
-
